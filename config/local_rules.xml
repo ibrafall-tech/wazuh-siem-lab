@@ -1,0 +1,15 @@
+<!--
+  Règle personnalisée — TP Wazuh
+  Emplacement : /var/ossec/etc/rules/local_rules.xml (sur le manager)
+
+  S'appuie sur la règle native 550 (« Integrity checksum changed », module FIM)
+  et la restreint aux fichiers du répertoire de test fim_test.
+  Validation : sudo /var/ossec/bin/wazuh-analysisd -t
+-->
+<group name="local,syscheck,">
+  <rule id="100100" level="12">
+    <if_sid>550</if_sid>
+    <field name="file">fim_test</field>
+    <description>TP Wazuh : modification d'un fichier sensible ($(file))</description>
+  </rule>
+</group>

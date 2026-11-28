@@ -1,0 +1,9 @@
+<!--
+  Ligne ajoutée dans le bloc <syscheck> de /var/ossec/etc/ossec.conf
+  sur l'agent ubuntu-srv : surveillance FIM en temps réel du répertoire de test.
+
+  Puis : sudo systemctl restart wazuh-agent
+-->
+<syscheck>
+  <directories realtime="yes" check_all="yes" report_changes="yes">/home/vboxuser/fim_test</directories>
+</syscheck>

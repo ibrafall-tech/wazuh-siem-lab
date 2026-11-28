@@ -1,0 +1,14 @@
+<!--
+  Bloc à ajouter dans /var/ossec/etc/ossec.conf du manager (avant </ossec_config>)
+  Réception des journaux Syslog de Metasploitable 2 (192.168.100.13) en UDP/514.
+
+  Puis :
+    sudo ufw allow 514/udp
+    sudo systemctl restart wazuh-manager
+-->
+<remote>
+  <connection>syslog</connection>
+  <port>514</port>
+  <protocol>udp</protocol>
+  <allowed-ips>192.168.100.13</allowed-ips>
+</remote>
