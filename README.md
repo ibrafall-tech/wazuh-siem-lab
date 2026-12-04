@@ -12,6 +12,8 @@ Projet réalisé dans le cadre de la formation **Cybersécurité, Orange Digital
 
 👉 **[Lire le rapport technique (RAPPORT.md)](RAPPORT.md)** : architecture, installation pas à pas, modules, use cases et difficultés rencontrées.
 
+👉 **[Extension Sysmon (SYSMON.md)](SYSMON.md)** : Sysmon sur l'agent Windows, scénario Mimikatz contre LSASS et alerte de niveau 15.
+
 ---
 
 ## En une image
@@ -42,6 +44,7 @@ Deux agents actifs, une source Syslog, et les alertes classées par sévérité 
 | **Decoders & rules** | `wazuh-logtest` : pré-décodage, décodage, puis règle 5760 |
 | **Use case 1 : brute force SSH** (Hydra) | Règle **5763**, niveau 10, MITRE **T1110** |
 | **Use case 2 : règle perso** | Règle **100100**, niveau 12, modification d'un fichier sensible |
+| **Extension Sysmon** (agent Windows) | 77 événements Sysmon en 24 h ; Mimikatz bloqué par la protection de LSASS ; alerte **92213**, niveau 15, MITRE **T1105** |
 
 ## La règle personnalisée
 
@@ -62,12 +65,14 @@ Elle part de la règle FIM native 550 (« Integrity checksum changed ») et la r
 ```
 .
 ├── RAPPORT.md                     Le rapport technique complet
+├── SYSMON.md                      Extension : Sysmon sur l'agent Windows
 ├── README.md                      Ce fichier
 ├── scenarios.sh                   Les scénarios de test (brute force, FIM, syslog)
 ├── config/
 │   ├── local_rules.xml            Règle personnalisée 100100
 │   ├── ossec-manager-syslog.xml   Réception Syslog UDP/514 (manager)
 │   ├── ossec-agent-fim.xml        Surveillance FIM temps réel (agent)
+│   ├── ossec-agent-sysmon.xml     Lecture du canal Sysmon (agent Windows)
 │   └── 60-lab.yaml                Adressage Netplan du lab
 └── captures/                      Les captures d'écran du rapport
 ```
@@ -100,6 +105,8 @@ Le détail de chaque étape (agent Windows, Syslog, FIM, vulnérabilités, SCA) 
 - **IP plutôt que nom** pour `WAZUH_MANAGER` : sans DNS dans le lab, un nom symbolique bloque l'enregistrement des agents.
 - **Syslog pour le legacy.** Quand un agent n'est pas installable, l'envoi Syslog reste une solution simple et fiable.
 - **La corrélation fait la différence.** Un échec SSH isolé vaut un niveau 5 ; une rafale d'échecs devient un niveau 10 associé à MITRE T1110.
+- **Un agent déconnecté perd des événements.** Le test Mimikatz a été journalisé par Sysmon, mais jamais reçu par le serveur : la disponibilité des agents se surveille aussi.
+- **Une alerte critique se vérifie.** La règle 92213 (niveau 15) a été déclenchée par la mise à jour légitime d'Edge.
 
 ## Projets liés
 

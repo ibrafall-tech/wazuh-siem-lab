@@ -1,0 +1,7 @@
+<!-- Agent Wazuh Windows : lecture du canal Sysmon.
+     À ajouter dans C:\Program Files (x86)\ossec-agent\ossec.conf, avant </ossec_config>,
+     puis : Restart-Service WazuhSvc -->
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
