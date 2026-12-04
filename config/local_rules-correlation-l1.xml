@@ -1,0 +1,32 @@
+<!--
+  Regles de correlation proposees apres l'analyse d'incident L1 (INCIDENT-L1.md).
+  A ajouter dans /var/ossec/etc/rules/local_rules.xml, puis verifier avec :
+    sudo /var/ossec/bin/wazuh-analysisd -t && sudo systemctl restart wazuh-manager
+  Statut : proposition, pas encore rejouee dans le lab (a valider avec wazuh-logtest).
+-->
+<group name="local,soc_l1,">
+
+  <!-- Windows : rafale d'echecs (regle native 60204) puis connexion reussie (60106)
+       pour le meme compte dans les 15 minutes. Equivalent Windows de la regle 40112. -->
+  <rule id="100110" level="12" timeframe="900">
+    <if_sid>60106</if_sid>
+    <if_matched_sid>60204</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>Windows : plusieurs echecs de connexion puis un succes pour $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <!-- SSH : authentification reussie (regle native 5715) depuis une IP hors du reseau du lab -->
+  <rule id="100111" level="10">
+    <if_sid>5715</if_sid>
+    <srcip>!192.168.100.0/24</srcip>
+    <description>SSH : authentification reussie depuis une IP externe ($(srcip))</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+  </rule>
+
+</group>

@@ -14,6 +14,8 @@ Projet réalisé dans le cadre de la formation **Cybersécurité, Orange Digital
 
 👉 **[Extension Sysmon (SYSMON.md)](SYSMON.md)** : Sysmon sur l'agent Windows, scénario Mimikatz contre LSASS et alerte de niveau 15.
 
+👉 **[Analyse d'incident L1 (INCIDENT-L1.md)](INCIDENT-L1.md)** : tri de cinq alertes SIEM, qualification, escalade, et règles de corrélation qui en découlent.
+
 ---
 
 ## En une image
@@ -45,6 +47,7 @@ Deux agents actifs, une source Syslog, et les alertes classées par sévérité 
 | **Use case 1 : brute force SSH** (Hydra) | Règle **5763**, niveau 10, MITRE **T1110** |
 | **Use case 2 : règle perso** | Règle **100100**, niveau 12, modification d'un fichier sensible |
 | **Extension Sysmon** (agent Windows) | 77 événements Sysmon en 24 h ; Mimikatz bloqué par la protection de LSASS ; alerte **92213**, niveau 15, MITRE **T1105** |
+| **Analyse d'incident L1** (exercice SIEM) | Incident qualifié, escalade au L2, règles de corrélation 100110 et 100111 proposées |
 
 ## La règle personnalisée
 
@@ -66,6 +69,7 @@ Elle part de la règle FIM native 550 (« Integrity checksum changed ») et la r
 .
 ├── RAPPORT.md                     Le rapport technique complet
 ├── SYSMON.md                      Extension : Sysmon sur l'agent Windows
+├── INCIDENT-L1.md                 Analyse d'incident côté analyste SOC L1
 ├── README.md                      Ce fichier
 ├── scenarios.sh                   Les scénarios de test (brute force, FIM, syslog)
 ├── config/
@@ -73,6 +77,7 @@ Elle part de la règle FIM native 550 (« Integrity checksum changed ») et la r
 │   ├── ossec-manager-syslog.xml   Réception Syslog UDP/514 (manager)
 │   ├── ossec-agent-fim.xml        Surveillance FIM temps réel (agent)
 │   ├── ossec-agent-sysmon.xml     Lecture du canal Sysmon (agent Windows)
+│   ├── local_rules-correlation-l1.xml  Règles « échecs puis succès » et SSH externe
 │   └── 60-lab.yaml                Adressage Netplan du lab
 └── captures/                      Les captures d'écran du rapport
 ```
@@ -107,11 +112,13 @@ Le détail de chaque étape (agent Windows, Syslog, FIM, vulnérabilités, SCA) 
 - **La corrélation fait la différence.** Un échec SSH isolé vaut un niveau 5 ; une rafale d'échecs devient un niveau 10 associé à MITRE T1110.
 - **Un agent déconnecté perd des événements.** Le test Mimikatz a été journalisé par Sysmon, mais jamais reçu par le serveur : la disponibilité des agents se surveille aussi.
 - **Une alerte critique se vérifie.** La règle 92213 (niveau 15) a été déclenchée par la mise à jour légitime d'Edge.
+- **Séparer les faits des hypothèses.** Au tri L1, « plusieurs échecs puis un succès » peut être une attaque ou un utilisateur qui tâtonne : c'est la corrélation avec le reste du journal qui décide de l'escalade.
 
 ## Projets liés
 
 - 🛡️ [snort3-ids-lab](https://github.com/ibrafall-tech/snort3-ids-lab) : IDS réseau avec Snort 3 compilé depuis les sources
 - 🛡️ [suricata-ids-lab](https://github.com/ibrafall-tech/suricata-ids-lab) : IDS réseau avec Suricata 8, comparé à Snort
+- 🔎 [osquery-endpoint-lab](https://github.com/ibrafall-tech/osquery-endpoint-lab) : investigation d'un poste Windows avec osquery et simulation de détection
 - 🔍 [dll-hijacking-dfir](https://github.com/ibrafall-tech/dll-hijacking-dfir) : DLL hijacking, exploitation et analyse DFIR
 
 ## Auteur
